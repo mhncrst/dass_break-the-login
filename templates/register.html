@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Register - Deskly{% endblock %}
+{% block content %}
+<h1>Creează cont</h1>
+<form method="post" action="{{ url_for('register') }}">
+    <label>
+        Email
+        <input type="text" name="email" autofocus required>
+    </label>
+    <label>
+        Parolă
+        <input type="password" name="password" required>
+        <small class="hint">v1: orice parolă este acceptată (intenționat vulnerabil).</small>
+    </label>
+    <button type="submit">Înregistrare</button>
+</form>
+{% if error %}
+<p class="error">{{ error }}</p>
+{% endif %}
+<p><a href="{{ url_for('login') }}">Ai deja cont? Login</a></p>
+{% endblock %}
