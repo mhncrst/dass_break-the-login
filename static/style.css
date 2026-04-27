@@ -22,11 +22,12 @@ header .brand .version {
     margin-left: 6px;
     font-weight: 400;
 }
+header .brand .version.v2 { background: #1f6f3a; }
 header nav a { color: #fff; margin-left: 14px; text-decoration: none; }
 header nav .who { margin-right: 12px; opacity: 0.8; font-size: 14px; }
 main {
-    max-width: 520px;
-    margin: 40px auto;
+    max-width: 980px;
+    margin: 30px auto;
     background: #fff;
     padding: 28px 32px;
     border-radius: 8px;
@@ -39,7 +40,7 @@ form label {
     font-size: 14px;
     color: #4a5867;
 }
-form input {
+form input, form textarea, form select {
     display: block;
     width: 100%;
     padding: 9px 11px;
@@ -47,8 +48,10 @@ form input {
     border-radius: 4px;
     font-size: 14px;
     margin-top: 4px;
+    font-family: inherit;
 }
-form button {
+form button, .btn {
+    display: inline-block;
     background: #2563eb;
     color: #fff;
     border: 0;
@@ -56,10 +59,12 @@ form button {
     border-radius: 4px;
     cursor: pointer;
     font-size: 14px;
+    text-decoration: none;
 }
-form button:hover { background: #1e4fcd; }
+form button:hover, .btn:hover { background: #1e4fcd; }
 .error { color: #c0392b; }
 .info  { color: #1f6f3a; }
+.flash { background: #e8f5ec; padding: 10px 14px; border-radius: 4px; }
 .hint  { display: block; color: #7c8a99; font-size: 12px; margin-top: 4px; }
 .reset-link {
     background: #f1f3f5;
@@ -73,3 +78,73 @@ footer {
     color: #7c8a99;
     margin: 30px;
 }
+
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 14px;
+    margin-top: 20px;
+}
+.card {
+    display: block;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 16px;
+    text-decoration: none;
+    color: #1c2733;
+}
+.card:hover { background: #eef4fb; }
+.card h3 { margin: 0 0 6px 0; }
+.card p  { margin: 0; color: #4a5867; font-size: 13px; }
+
+.row-between { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.search { display: flex; gap: 6px; margin: 12px 0 18px; }
+.search input { flex: 1; }
+.search button { padding: 9px 16px; }
+
+table.data {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+table.data th, table.data td {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid #e2e8f0;
+}
+table.data th { background: #f1f5f9; }
+table.data tbody tr:hover { background: #f9fbfd; }
+table.data.audit { font-size: 12px; font-family: ui-monospace, Menlo, Consolas, monospace; }
+
+dl.meta { display: grid; grid-template-columns: 140px 1fr; gap: 4px 12px; }
+dl.meta dt { color: #4a5867; font-weight: 600; }
+.desc { white-space: pre-wrap; background: #f8fafc; padding: 12px; border-radius: 4px; }
+
+.badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    background: #e2e8f0;
+    color: #1c2733;
+}
+.badge.sev-low  { background: #d1fae5; color: #065f46; }
+.badge.sev-med  { background: #fef3c7; color: #92400e; }
+.badge.sev-high { background: #fee2e2; color: #991b1b; }
+.badge.st-open        { background: #dbeafe; color: #1e40af; }
+.badge.st-in_progress { background: #fef3c7; color: #92400e; }
+.badge.st-resolved    { background: #d1fae5; color: #065f46; }
+.badge.act-login-success     { background: #d1fae5; color: #065f46; }
+.badge.act-login-fail        { background: #fee2e2; color: #991b1b; }
+.badge.act-login-blocked     { background: #fee2e2; color: #991b1b; }
+.badge.act-login-rate-limited{ background: #fee2e2; color: #991b1b; }
+.badge.act-access-denied     { background: #fee2e2; color: #991b1b; }
+.badge.act-logout            { background: #e2e8f0; color: #334155; }
+.badge.act-register          { background: #dbeafe; color: #1e40af; }
+.badge.act-ticket-create     { background: #dbeafe; color: #1e40af; }
+.badge.act-ticket-edit       { background: #fef3c7; color: #92400e; }
+.badge.act-ticket-view       { background: #f1f5f9; color: #334155; }
+.badge.act-password-reset-request { background: #ede9fe; color: #5b21b6; }
+.badge.act-password-reset-use     { background: #ede9fe; color: #5b21b6; }

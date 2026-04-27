@@ -1,14 +1,24 @@
 {% extends "base.html" %}
 {% block title %}Dashboard - Deskly{% endblock %}
 {% block content %}
-<h1>Bun venit, {{ email }}</h1>
-<p>Rolul tău: <strong>{{ role }}</strong></p>
-<p>
-    Acesta este un MVP minim pentru proiectul „Break the Login”. În v1 nu există
-    încă modulul de Tickets sau Audit log — ele vor fi adăugate în v2.
-</p>
-<ul>
-    <li>Sesiunea ta a fost creată folosind cookie-ul implicit Flask (vezi DevTools).</li>
-    <li>Cookie-ul are flag-uri de securitate dezactivate intenționat (HttpOnly / Secure / SameSite).</li>
-</ul>
+<h1>Bun venit, {{ user.email }}</h1>
+<p>Rol: <strong>{{ user.role }}</strong></p>
+<p>Tichete deschise alocate tie: <strong>{{ open_count }}</strong></p>
+
+<div class="card-grid">
+    <a class="card" href="{{ url_for('tickets_list') }}">
+        <h3>Tickets</h3>
+        <p>Lista tichete (cu ownership check).</p>
+    </a>
+    <a class="card" href="{{ url_for('ticket_new') }}">
+        <h3>Ticket nou</h3>
+        <p>Inregistreaza un ticket nou.</p>
+    </a>
+    {% if user.role == 'MANAGER' %}
+    <a class="card" href="{{ url_for('audit_view') }}">
+        <h3>Audit log</h3>
+        <p>Trasabilitate (manager only).</p>
+    </a>
+    {% endif %}
+</div>
 {% endblock %}

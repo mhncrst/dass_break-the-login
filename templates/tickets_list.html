@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Tickets - Deskly{% endblock %}
+{% block content %}
+<div class="row-between">
+    <h1>Tickets</h1>
+    <a class="btn" href="{{ url_for('ticket_new') }}">+ Ticket nou</a>
+</div>
+
+<form method="get" action="{{ url_for('tickets_list') }}" class="search">
+    <input type="text" name="q" value="{{ q }}" placeholder="Cauta in titlu sau descriere">
+    <button type="submit">Cauta</button>
+</form>
+
+{% if tickets|length == 0 %}
+<p class="info">Nu exista tichete{% if q %} pentru "{{ q }}"{% endif %}.</p>
+{% else %}
+<table class="data">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Titlu</th>
+            <th>Severitate</th>
+            <th>Status</th>
+            <th>Owner</th>
+            <th>Modificat</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for t in tickets %}
+        <tr>
+            <td>#{{ t.id }}</td>
+            <td><a href="{{ url_for('ticket_view', ticket_id=t.id) }}">{{ t.title }}</a></td>
+            <td><span class="badge sev-{{ t.severity|lower }}">{{ t.severity }}</span></td>
+            <td><span class="badge st-{{ t.status|lower }}">{{ t.status }}</span></td>
+            <td>{{ t.owner_email }}</td>
+            <td>{{ t.updated_at }}</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endif %}
+{% endblock %}

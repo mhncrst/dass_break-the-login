@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ "Editeaza" if ticket else "Ticket nou" }} - Deskly{% endblock %}
+{% block content %}
+<h1>{{ "Editeaza ticket #" ~ ticket.id if ticket else "Ticket nou" }}</h1>
+
+<form method="post">
+    <label>
+        Titlu
+        <input type="text" name="title" required maxlength="200"
+               value="{{ ticket.title if ticket else '' }}">
+    </label>
+    <label>
+        Descriere
+        <textarea name="description" rows="6" required>{{ ticket.description if ticket else '' }}</textarea>
+    </label>
+    <label>
+        Severitate
+        <select name="severity">
+            {% for s in ['LOW','MED','HIGH'] %}
+                <option value="{{ s }}" {% if ticket and ticket.severity == s %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    {% if ticket %}
+    <label>
+        Status
+        <select name="status">
+            {% for s in ['OPEN','IN_PROGRESS','RESOLVED'] %}
+                <option value="{{ s }}" {% if ticket.status == s %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    {% endif %}
+    <button type="submit">Salveaza</button>
+    <a href="{{ url_for('tickets_list') }}">Anuleaza</a>
+</form>
+
+{% if error %}
+<p class="error">{{ error }}</p>
+{% endif %}
+{% endblock %}

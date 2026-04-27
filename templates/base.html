@@ -7,10 +7,14 @@
 </head>
 <body>
     <header>
-        <a href="{{ url_for('index') }}" class="brand">Deskly <span class="version">v1 (vulnerable)</span></a>
+        <a href="{{ url_for('index') }}" class="brand">Deskly <span class="version v2">v2 (fixed)</span></a>
         <nav>
-            {% if session.get('user_id') %}
-                <span class="who">{{ session['email'] }} ({{ session['role'] }})</span>
+            {% if cu %}
+                <span class="who">{{ cu.email }} ({{ cu.role }})</span>
+                <a href="{{ url_for('tickets_list') }}">Tickets</a>
+                {% if cu.role == 'MANAGER' %}
+                    <a href="{{ url_for('audit_view') }}">Audit</a>
+                {% endif %}
                 <a href="{{ url_for('logout') }}">Logout</a>
             {% else %}
                 <a href="{{ url_for('login') }}">Login</a>
@@ -19,10 +23,15 @@
         </nav>
     </header>
     <main>
+        {% with msgs = get_flashed_messages() %}
+        {% if msgs %}
+            {% for m in msgs %}<p class="info flash">{{ m }}</p>{% endfor %}
+        {% endif %}
+        {% endwith %}
         {% block content %}{% endblock %}
     </main>
     <footer>
-        <small>Build vulnerabil pentru proiectul „Break the Login”. NU rula în producție.</small>
+        <small>Deskly v2 - secure build.</small>
     </footer>
 </body>
 </html>

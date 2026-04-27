@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} - Deskly{% endblock %}
+{% block content %}
+<h1>Eroare {{ code }}</h1>
+<p>{{ message }}</p>
+<p><a href="{{ url_for('index') }}">Inapoi la pagina principala</a></p>
+{% endblock %}

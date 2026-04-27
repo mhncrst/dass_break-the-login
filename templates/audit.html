@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Audit log - Deskly{% endblock %}
+{% block content %}
+<h1>Audit log</h1>
+<p class="hint">Ultimele 200 de evenimente.</p>
+
+<table class="data audit">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Timestamp</th>
+            <th>User</th>
+            <th>Actiune</th>
+            <th>Resursa</th>
+            <th>ID</th>
+            <th>IP</th>
+            <th>Detalii</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for e in events %}
+        <tr>
+            <td>{{ e.id }}</td>
+            <td>{{ e.timestamp }}</td>
+            <td>{{ e.user_email or "-" }}</td>
+            <td><span class="badge act-{{ e.action|lower|replace('_','-') }}">{{ e.action }}</span></td>
+            <td>{{ e.resource or "-" }}</td>
+            <td>{{ e.resource_id or "-" }}</td>
+            <td>{{ e.ip_address or "-" }}</td>
+            <td>{{ e.details or "-" }}</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

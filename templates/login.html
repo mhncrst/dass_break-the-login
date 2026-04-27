@@ -5,10 +5,10 @@
 <form method="post" action="{{ url_for('login') }}">
     <label>
         Email
-        <input type="text" name="email" autofocus required>
+        <input type="email" name="email" autofocus required>
     </label>
     <label>
-        Parolă
+        Parola
         <input type="password" name="password" required>
     </label>
     <button type="submit">Autentificare</button>
@@ -17,7 +17,7 @@
 <p class="error">{{ error }}</p>
 {% endif %}
 <p>
-    <a href="{{ url_for('register') }}">Creează cont</a> &middot;
+    <a href="{{ url_for('register') }}">Creeaza cont</a> &middot;
     <a href="{{ url_for('forgot_password') }}">Am uitat parola</a>
 </p>
 {% endblock %}
