@@ -14,14 +14,14 @@ DB_PATH = os.path.join(os.path.dirname(__file__), "deskly.db")
 
 
 def md5(password: str) -> str:
-    # VULNERABILITATE 4.2: hash slab (MD5), fără salt.
+    # VULNERABILITATE 4.2: hash slab (MD5), fara salt.
     return hashlib.md5(password.encode("utf-8")).hexdigest()
 
 
 def init():
     if os.path.exists(DB_PATH):
         os.remove(DB_PATH)
-        print(f"[init_db] Șters DB existent: {DB_PATH}")
+        print(f"[init_db] sters DB existent: {DB_PATH}")
 
     conn = sqlite3.connect(DB_PATH)
     cur = conn.cursor()
@@ -48,7 +48,7 @@ def init():
     )
 
     # Conturi demo. Parolele sunt deliberat slabe pentru a demonstra
-    # vulnerabilitățile 4.1 (password policy) și 4.3 (brute force).
+    # vulnerabilitatiile 4.1 (password policy) și 4.3 (brute force).
     seed_users = [
         ("alice@deskly.local",   "123456",   "MANAGER"),
         ("bob@deskly.local",     "password", "ANALYST"),

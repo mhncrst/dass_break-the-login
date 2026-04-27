@@ -5,8 +5,6 @@ Deskly v1 - VULNERABLE BUILD
 Aplicație de autentificare intenționat vulnerabilă, folosită pentru proiectul
 „Break the Login” (Curs: Dezvoltarea Aplicațiilor Software Securizate, FMI UB).
 
-NU rula acest cod în producție și nu expune aplicația în afara unei mașini
-virtuale izolate (VirtualBox / VMware).
 
 Vulnerabilități intenționate (mapate pe cerințele 4.1 - 4.6):
     4.1 Password policy slab        - acceptă orice parolă, inclusiv "1"
@@ -41,21 +39,20 @@ DB_PATH = os.path.join(APP_DIR, "deskly.db")
 
 app = Flask(__name__)
 
-# Cheie hardcodată (slab, dar nu este vulnerabilitatea principală a proiectului).
 app.secret_key = "deskly-v1-super-secret-key"
 
 # VULNERABILITATE 4.5: Setări de sesiune nesigure.
 #   - HttpOnly = False  ->  cookie-ul poate fi citit din JavaScript (XSS friendly)
-#   - Secure   = False  ->  cookie-ul circulă și pe HTTP necriptat
-#   - SameSite = None   ->  cookie-ul este trimis și pe cereri cross-site (CSRF friendly)
-#   - Expirare 30 zile  ->  fereastră lungă de hijacking
+#   - Secure   = False  ->  cookie-ul circula și pe HTTP necriptat
+#   - SameSite = None   ->  cookie-ul este trimis si pe cereri cross-site (CSRF friendly)
+#   - Expirare 30 zile  ->  fereastra lunga de hijacking
 app.config["SESSION_COOKIE_HTTPONLY"] = False
 app.config["SESSION_COOKIE_SECURE"] = False
 app.config["SESSION_COOKIE_SAMESITE"] = None
 app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=30)
 
 
-# ---------- DB helpers ---------------------------------------------------- #
+#DB helpers
 
 def get_db():
     if "db" not in g:
@@ -76,7 +73,7 @@ def md5(text: str) -> str:
     return hashlib.md5(text.encode("utf-8")).hexdigest()
 
 
-# ---------- Routes -------------------------------------------------------- #
+#Routes
 
 @app.route("/")
 def index():
@@ -85,7 +82,7 @@ def index():
     return redirect(url_for("login"))
 
 
-# ----- Register ----------------------------------------------------------- #
+#Register
 
 @app.route("/register", methods=["GET", "POST"])
 def register():
@@ -94,18 +91,18 @@ def register():
         email = (request.form.get("email") or "").strip()
         password = request.form.get("password") or ""
 
-        # VULNERABILITATE 4.1: Nu există nicio validare a parolei.
-        # Sunt acceptate parole de 1 caracter, "123", "a", string gol etc.
+        # VULNERABILITATE 4.1: Nu exista nicio validare a parolei.
+        # Sunt acceptate parole de 1 caracter
         if not email or not password:
-            error = "Email și parolă obligatorii."
+            error = "Email si parola obligatorii."
         else:
             db = get_db()
             existing = db.execute(
                 "SELECT id FROM users WHERE email = ?", (email,)
             ).fetchone()
             if existing:
-                # Mesaj specific (scurgere de informație: îți spune că emailul e înregistrat).
-                error = "Acest email este deja înregistrat."
+                # Mesaj specific .
+                error = "Acest email este deja inregistrat."
             else:
                 # Stocare cu MD5 (4.2).
                 db.execute(
@@ -118,7 +115,7 @@ def register():
     return render_template("register.html", error=error)
 
 
-# ----- Login -------------------------------------------------------------- #
+#Login
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
@@ -128,7 +125,7 @@ def login():
         password = request.form.get("password") or ""
 
         # VULNERABILITATE BONUS: SQL Injection prin concatenare de string-uri.
-        # Un atacator poate trimite email = `' OR '1'='1' --` ca să bypaseze login-ul.
+        # Un atacator poate trimite email = `' OR '1'='1' --` ca sa bypaseze login-ul.
         query = (
             "SELECT id, email, role FROM users "
             f"WHERE email = '{email}' AND password_hash = '{md5(password)}'"
@@ -137,12 +134,12 @@ def login():
         try:
             row = db.execute(query).fetchone()
         except sqlite3.Error as exc:
-            # VULNERABILITATE: leak de detalii din DB către client.
+            # VULNERABILITATE: leak de detalii din DB catre client.
             return f"DB error: {exc}", 500
 
         if row is None:
             # VULNERABILITATE 4.4: User enumeration.
-            # Verificăm separat dacă userul există ca să returnăm mesaje diferite.
+            # Verificam separat dacă userul există ca să returnam mesaje diferite.
             exists = db.execute(
                 f"SELECT 1 FROM users WHERE email = '{email}'"
             ).fetchone()
@@ -150,10 +147,10 @@ def login():
                 error = "Parolă incorectă."
             else:
                 error = "Acest email nu este înregistrat."
-            # VULNERABILITATE 4.3: Nu există rate limiting / lockout.
-            # Putem încerca parole la nesfârșit fără nicio consecință.
+            # VULNERABILITATE 4.3: Nu exista rate limiting / lockout.
+            # Putem incerca parole la nesfarșit fara nicio consecinta.
         else:
-            # VULNERABILITATE 4.5 (bis): Nu se rotește session id la login.
+            # VULNERABILITATE 4.5 : Nu se roteste session id la login.
             session.permanent = True
             session["user_id"] = row["id"]
             session["email"] = row["email"]
@@ -163,20 +160,20 @@ def login():
     return render_template("login.html", error=error)
 
 
-# ----- Logout ------------------------------------------------------------- #
+#Logout
 
 @app.route("/logout")
 def logout():
-    # Logout „de fațadă”: doar șterge cheile din session.
-    # Cookie-ul rămâne valid client-side dacă atacatorul are deja o copie
-    # (4.5 - nu există server-side session store / blacklist).
+    # doar șterge cheile din session.
+    # Cookie-ul ramane valid client-side daca atacatorul are deja o copie
+    # (4.5 - nu exista server-side session store / blacklist).
     session.pop("user_id", None)
     session.pop("email", None)
     session.pop("role", None)
     return redirect(url_for("login"))
 
 
-# ----- Dashboard ---------------------------------------------------------- #
+#Dashboard
 
 @app.route("/dashboard")
 def dashboard():
@@ -189,7 +186,7 @@ def dashboard():
     )
 
 
-# ----- Forgot password ---------------------------------------------------- #
+#Forgot password
 
 @app.route("/forgot", methods=["GET", "POST"])
 def forgot_password():
@@ -204,23 +201,23 @@ def forgot_password():
 
         if user:
             # VULNERABILITATE 4.6: Token predictibil (md5 din user_id + timestamp).
-            # Cunoscând algoritmul și ora aproximativă, un atacator îl poate ghici.
+            # Cunoscand algoritmul și ora aproximativa, un atacator il poate ghici.
             token = md5(f"{user['id']}-{int(time.time())}")
 
-            # Token NU expiră, NU este invalidat după folosire => reutilizabil.
+            # Tokenul nu expira, nu este invalidat dupa folosire => reutilizabil.
             db.execute(
                 "INSERT INTO password_resets (user_id, token) VALUES (?, ?)",
                 (user["id"], token),
             )
             db.commit()
 
-            # În proiect nu trimitem email real — afișăm link-ul în pagină
-            # (în producție acest link ar fi trimis prin email).
+            # in proiect nu trimitem email real — afisam link-ul in pagina
+            # (în productie acest link ar fi trimis prin email).
             reset_link = url_for("reset_password", token=token, _external=True)
-            info = "Link de resetare generat (în producție ar fi trimis pe email)."
+            info = "Link de resetare generat (in productie ar fi trimis pe email)."
         else:
-            # VULNERABILITATE 4.4 (bis): user enumeration și pe forgot.
-            info = "Email-ul nu există în sistem."
+            # VULNERABILITATE 4.4: user enumeration si pe forgot.
+            info = "Email-ul nu exista în sistem."
 
     return render_template("forgot_password.html", info=info, reset_link=reset_link)
 
@@ -242,15 +239,15 @@ def reset_password():
     if request.method == "POST":
         new_password = request.form.get("password") or ""
         if not new_password:
-            error = "Parolă obligatorie."
+            error = "Parola obligatorie."
         else:
             # 4.1 + 4.2: nicio validare, MD5.
             db.execute(
                 "UPDATE users SET password_hash = ? WHERE id = ?",
                 (md5(new_password), reset_row["user_id"]),
             )
-            # VULNERABILITATE 4.6 (bis): NU ștergem token-ul după folosire.
-            # Poate fi reutilizat la nesfârșit.
+            # VULNERABILITATE 4.6 (bis): NU ștergem token-ul dupa folosire.
+            # Poate fi reutilizat la nesfarșit.
             db.commit()
             success = True
 
@@ -262,10 +259,10 @@ def reset_password():
     )
 
 
-# ---------- Entrypoint ---------------------------------------------------- #
+#Entrypoint
 
 if __name__ == "__main__":
     if not os.path.exists(DB_PATH):
-        print("[deskly] DB lipsește. Rulează: python init_db.py")
-    # 0.0.0.0 ca să fie accesibil din browserul VM-ului.
+        print("[deskly] DB lipsește. Ruleaza: python init_db.py")
+    # 0.0.0.0 ca sa fie accesibil din browserul VM-ului.
     app.run(host="0.0.0.0", port=5000, debug=True)
