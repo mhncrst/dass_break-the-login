@@ -43,12 +43,12 @@ def init():
         """
     )
 
-    # Conturi demo. Parolele sunt deliberat slabe pentru a demonstra
+
     # vulnerabilitatiile 4.1 (password policy) și 4.3 (brute force).
     seed_users = [
-        ("alice@deskly.local",   "123456",   "MANAGER"),
-        ("bob@deskly.local",     "password", "ANALYST"),
-        ("charlie@deskly.local", "qwerty",   "ANALYST"),
+        ("manager@deskly.local",   "123456",   "MANAGER"),
+        ("user@deskly.local",     "password", "ANALYST"),
+        ("user2@deskly.local", "qwerty",   "ANALYST"),
     ]
 
     for email, password, role in seed_users:
