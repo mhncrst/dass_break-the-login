@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ro">
+<head>
+    <meta charset="utf-8">
+    <title>{% block title %}Deskly{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <a href="{{ url_for('index') }}" class="brand">Deskly <span class="version">v1 (vulnerable)</span></a>
+        <nav>
+            {% if session.get('user_id') %}
+                <span class="who">{{ session['email'] }} ({{ session['role'] }})</span>
+                <a href="{{ url_for('logout') }}">Logout</a>
+            {% else %}
+                <a href="{{ url_for('login') }}">Login</a>
+                <a href="{{ url_for('register') }}">Register</a>
+            {% endif %}
+        </nav>
+    </header>
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+    <footer>
+        <small>Build vulnerabil pentru proiectul „Break the Login”. NU rula în producție.</small>
+    </footer>
+</body>
+</html>
