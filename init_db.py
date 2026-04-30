@@ -84,9 +84,9 @@ def init():
     )
 
     seed_users = [
-        ("alice@deskly.local",   "AliceStrong!2024", "MANAGER"),
-        ("bob@deskly.local",     "BobSecurePwd#01",  "ANALYST"),
-        ("charlie@deskly.local", "CharlieGood#9876", "ANALYST"),
+        ("mihnea@deskly.local", "MihneaParola#2024", "MANAGER"),
+        ("alex@deskly.local", "AlexSecure!2025", "ANALYST"),
+        ("robert@deskly.local", "RobertPass#0312", "ANALYST"),
     ]
     for email, pw, role in seed_users:
         cur.execute(
